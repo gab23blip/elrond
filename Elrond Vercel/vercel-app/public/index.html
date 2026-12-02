@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Elrond | Real-Time AI Translation Hub</title>
+    <meta
+      name="description"
+      content="Elrond is a real-time conversation and multimodal translation hub powered by local Ollama (translategemma:4b) and Gemini AI."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="topbar">
+        <div class="brand-wrap">
+          <div class="brand-mark">E</div>
+          <div>
+            <p class="eyebrow">AI Translation Hub</p>
+            <h1>Elrond</h1>
+          </div>
+        </div>
+
+        <div class="top-actions">
+          <div class="engine-selector">
+            <label for="engineSelect" class="sr-only">Translation Engine</label>
+            <select id="engineSelect" aria-label="Translation Engine">
+              <option value="ollama" selected>Local Ollama (translategemma:4b)</option>
+              <option value="gemini">Cloud Gemini API</option>
+            </select>
+          </div>
+          <span id="statusPill" class="status-pill">Checking...</span>
+        </div>
+      </header>
+
+      <main class="main-panel">
+        <section class="hero">
+          <div class="hero-copy">
+            <span class="badge">Live Conversation + Multimodal</span>
+            <h2>Real-time translation across 105+ languages.</h2>
+            <p>
+              Speak naturally between two people with instant streaming speech-to-text and translation —
+              no need to press stop between sentences. Run privately on local Ollama
+              <strong>translategemma:4b</strong> or switch to Gemini anytime.
+            </p>
+
+            <div class="hero-actions">
+              <a href="#conversationSection" class="primary-btn link-btn">Start Live Conversation</a>
+              <a href="#translatorSection" class="secondary-btn link-btn">Multimodal Translator</a>
+            </div>
+          </div>
+
+          <div class="hero-card">
+            <div class="mini-stat highlight">
+              <span>Live Mode</span>
+              <strong>2-Person Real-Time Voice</strong>
+            </div>
+            <div class="mini-stat">
+              <span>Languages</span>
+              <strong>105+ Languages</strong>
+            </div>
+            <div class="mini-stat">
+              <span>Local Model</span>
+              <strong>Ollama translategemma:4b</strong>
+            </div>
+          </div>
+        </section>
+
+        <!-- REAL-TIME TWO-PERSON CONVERSATION TRANSLATOR -->
+        <section class="translator-card conversation-card" id="conversationSection">
+          <div class="card-header">
+            <div>
+              <p class="section-tag">Real-Time Conversation</p>
+              <h3>Two-Person Live Translator</h3>
+            </div>
+            <div class="conversation-toggles">
+              <label class="toggle-chip">
+                <input type="checkbox" id="liveInterimToggle" checked />
+                <span>Live Translate While Speaking</span>
+              </label>
+              <label class="toggle-chip">
+                <input type="checkbox" id="autoSpeakToggle" />
+                <span>Auto-Speak Translations</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="speakers-grid">
+            <!-- Person A -->
+            <div class="speaker-panel speaker-a" id="speakerPanelA">
+              <div class="speaker-header">
+                <span class="speaker-badge badge-a">Person A</span>
+                <span class="speaker-state" id="speakerStateA">Idle</span>
+              </div>
+
+              <div class="field-block">
+                <label for="langSelectA">Language A</label>
+                <select id="langSelectA" class="lang-select"></select>
+              </div>
+
+              <button type="button" id="micBtnA" class="mic-btn mic-btn-a">
+                <span class="mic-pulse" aria-hidden="true"></span>
+                <span id="micLabelA">Tap to Speak (Person A)</span>
+              </button>
+            </div>
+
+            <!-- Swap Button -->
+            <div class="swap-wrap">
+              <button type="button" id="swapLangsBtn" class="swap-btn" title="Swap Languages" aria-label="Swap Languages">
+                ⇄
+              </button>
+            </div>
+
+            <!-- Person B -->
+            <div class="speaker-panel speaker-b" id="speakerPanelB">
+              <div class="speaker-header">
+                <span class="speaker-badge badge-b">Person B</span>
+                <span class="speaker-state" id="speakerStateB">Idle</span>
+              </div>
+
+              <div class="field-block">
+                <label for="langSelectB">Language B</label>
+                <select id="langSelectB" class="lang-select"></select>
+              </div>
+
+              <button type="button" id="micBtnB" class="mic-btn mic-btn-b">
+                <span class="mic-pulse" aria-hidden="true"></span>
+                <span id="micLabelB">Tap to Speak (Person B)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Live Streaming Speech + Translation Bar -->
+          <div class="live-stream-box" id="liveStreamBox" aria-live="polite">
+            <div class="live-col">
+              <span class="live-label" id="liveOriginalLabel">Listening...</span>
+              <p id="liveOriginalText" class="live-text muted-placeholder">
+                Press either Person A or Person B's mic button and start speaking. Translations appear automatically as you talk.
+              </p>
+            </div>
+            <div class="live-divider" aria-hidden="true">→</div>
+            <div class="live-col">
+              <span class="live-label" id="liveTranslatedLabel">Live Translation</span>
+              <p id="liveTranslatedText" class="live-text translated-highlight muted-placeholder">
+                Real-time translation will stream here...
+              </p>
+            </div>
+          </div>
+
+          <p id="conversationError" class="conversation-error" hidden></p>
+
+          <!-- Conversation History -->
+          <div class="conversation-feed-wrap">
+            <div class="feed-header">
+              <h4>Conversation Transcript</h4>
+              <div class="feed-actions">
+                <button type="button" id="copyTranscriptBtn" class="secondary-btn small-btn">Copy</button>
+                <button type="button" id="clearChatBtn" class="secondary-btn small-btn">Clear Chat</button>
+              </div>
+            </div>
+
+            <div id="conversationFeed" class="conversation-feed" aria-live="polite">
+              <div class="empty-feed" id="emptyFeedMsg">
+                No messages yet. Tap a microphone button above to start a live bilingual conversation.
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- MULTIMODAL TRANSLATOR (TEXT, IMAGE, AUDIO) -->
+        <section class="translator-card" id="translatorSection">
+          <div class="card-header">
+            <div>
+              <p class="section-tag">Multimodal Translator</p>
+              <h3>Translate text, images, or audio</h3>
+            </div>
+            <span id="activeEngineTag" class="feature-tag">Ollama: translategemma:4b</span>
+          </div>
+
+          <form id="translatorForm" class="translator-form">
+            <div class="upload-grid">
+              <div class="field-block">
+                <label for="multiSourceLang">Source Language</label>
+                <select id="multiSourceLang" name="source_code" class="lang-select"></select>
+              </div>
+              <div class="field-block">
+                <label for="multiTargetLang">Target Language</label>
+                <select id="multiTargetLang" name="target_code" class="lang-select"></select>
+              </div>
+            </div>
+
+            <div class="field-block">
+              <label for="textInput">Text</label>
+              <textarea id="textInput" name="text" rows="5" placeholder="Type or paste your text here..."></textarea>
+            </div>
+
+            <div class="upload-grid">
+              <div class="upload-box">
+                <label for="imageInput">Image upload</label>
+                <input id="imageInput" type="file" name="image" accept="image/*" />
+              </div>
+
+              <div class="upload-box">
+                <label for="audioInput">Audio upload or recording</label>
+                <input id="audioInput" type="file" name="audio" accept="audio/*" />
+
+                <div class="audio-recorder">
+                  <div class="record-controls">
+                    <button type="button" id="recordBtn" class="secondary-btn record-btn">
+                      <span class="record-dot" aria-hidden="true"></span>
+                      <span id="recordBtnLabel">Record Audio</span>
+                    </button>
+                    <span id="recordStatus" class="record-status" aria-live="polite"></span>
+                    <button type="button" id="discardRecordingBtn" class="secondary-btn discard-btn" hidden>
+                      Discard
+                    </button>
+                  </div>
+                  <audio id="audioPreview" controls hidden></audio>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="submit-btn">Translate</button>
+              <button type="reset" class="secondary-btn clear-btn" id="clearBtn">Clear</button>
+            </div>
+          </form>
+
+          <div class="result-box" aria-live="polite">
+            <h4>Result</h4>
+            <p id="resultText">Your translated output will appear here.</p>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
